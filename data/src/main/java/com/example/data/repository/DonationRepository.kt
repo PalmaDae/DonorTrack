@@ -1,13 +1,14 @@
 package com.example.data.repository
 
 import com.example.data.remote.RetrofitHelper
+import com.example.data.remote.api.DonationAPI
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
-class DonationRepository {
-
-    private val api = RetrofitHelper.donationAPI
+class DonationRepository(
+    private val api: DonationAPI = RetrofitHelper.donationAPI
+) {
 
     suspend fun createDonation(
         date: String,

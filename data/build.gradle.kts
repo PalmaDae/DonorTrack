@@ -1,14 +1,31 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+val authBaseUrl = localProperties.getProperty("AUTH_BASE_URL") ?: "http://10.0.2.2:8080/api/v1/"
+val donorBaseUrl = localProperties.getProperty("DONOR_BASE_URL") ?: "https://api2.donorsearch.org/api/"
+
+fun String.asBuildConfigValue(): String = replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.example.data"
     compileSdk = 36
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 26
+
+        buildConfigField("String", "AUTH_BASE_URL", "\"${authBaseUrl.asBuildConfigValue()}\"")
+        buildConfigField("String", "DONOR_BASE_URL", "\"${donorBaseUrl.asBuildConfigValue()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -29,6 +46,10 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 }
 

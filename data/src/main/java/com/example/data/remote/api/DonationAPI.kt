@@ -9,7 +9,7 @@ import retrofit2.http.Part
 
 interface DonationAPI {
     @Multipart
-    @POST("api/v1/profile/donations")
+    @POST("profile/donations")
     suspend fun addDonation(
         @Part("date") date: RequestBody,
         @Part("donationType") donationType: RequestBody,

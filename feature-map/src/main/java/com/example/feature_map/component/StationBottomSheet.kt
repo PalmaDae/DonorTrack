@@ -25,7 +25,7 @@ fun StationBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier
     ) {
         Column(
@@ -40,13 +40,13 @@ fun StationBottomSheet(
                 text = station.title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = station.address,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -58,35 +58,31 @@ fun StationBottomSheet(
             Spacer(modifier = Modifier.height(8.dp))
 
 
-            ContextualFlowRow(
-                itemCount = station.bloodStatusMap.size,
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
-            ) { index ->
-                val entry = station.bloodStatusMap.entries.toList()[index]
-                val bloodType = entry.key
-                val status = entry.value
+            ) {
+                station.bloodStatusMap.forEach { (bloodType, status) ->
+                    val (backgroundColor, textColor) = when (status) {
+                        "critical" -> Color(0xFFE53935) to Color.White
+                        "need" -> Color(0xFFFB8C00) to Color.White
+                        "good" -> Color(0xFF4CAF50) to Color.White
+                        else -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
+                    }
 
-
-                val (backgroundColor, textColor) = when (status) {
-                    "critical" -> Color(0xFFE53935) to Color.White
-                    "need" -> Color(0xFFFB8C00) to Color.White
-                    "good" -> Color(0xFF4CAF50) to Color.White
-                    else -> Color(0xFFF5F5F5) to Color.Gray
-                }
-
-                Box(
-                    modifier = Modifier
-                        .background(backgroundColor, shape = RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = bloodType,
-                        color = textColor,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Box(
+                        modifier = Modifier
+                            .background(backgroundColor, shape = RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = bloodType,
+                            color = textColor,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
@@ -96,7 +92,7 @@ fun StationBottomSheet(
 
             if (!phones.isNullOrEmpty() || !schedules.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider(color = Color(0xFFEEEEEE))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (!phones.isNullOrEmpty()) {
@@ -105,7 +101,7 @@ fun StationBottomSheet(
                     phones.forEach { phone ->
                         Text(text = phone.phone, style = MaterialTheme.typography.bodyMedium)
                         phone.comment?.let {
-                            Text(text = it, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

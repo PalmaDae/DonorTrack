@@ -5,3 +5,21 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.android.library) apply false
 }
+
+subprojects {
+    plugins.withId("com.android.library") {
+        dependencies {
+            add("testImplementation", libs.junit)
+            add("androidTestImplementation", libs.androidx.junit)
+            add("androidTestImplementation", libs.androidx.espresso.core)
+        }
+    }
+
+    plugins.withId("com.android.application") {
+        dependencies {
+            add("testImplementation", libs.junit)
+            add("androidTestImplementation", libs.androidx.junit)
+            add("androidTestImplementation", libs.androidx.espresso.core)
+        }
+    }
+}

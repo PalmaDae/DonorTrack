@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.repository.DonationRepository // Импортируем репозиторий вместо API
+import com.example.data.repository.DonationRepository
 import com.example.feature_add_donation.state.AddDonationUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

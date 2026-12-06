@@ -8,11 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.model.scanner.MatchStatus
 import com.example.domain.model.scanner.ProductAnalysisResult
+import com.example.feature_scanner.R
 
 @Composable
 fun ProductAnalysisSummary(
@@ -31,7 +33,7 @@ fun ProductAnalysisSummary(
             .fillMaxWidth()
             .padding(16.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -58,12 +60,12 @@ fun ProductAnalysisSummary(
                 text = result.productName,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "Штрих-код: ${result.barcode}",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -71,16 +73,16 @@ fun ProductAnalysisSummary(
 
             if (result.dangers.isEmpty()) {
                 Text(
-                    text = "Продукт полностью чист. Никаких опасных жиров или химии перед сдачей крови не обнаружено!",
+                    text = stringResource(R.string.product_is_clear),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 Text(
-                    text = "Что напрягает в продукте:",
+                    text = stringResource(R.string.product_issues),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -97,13 +99,13 @@ fun ProductAnalysisSummary(
                                 text = danger.name,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp,
-                                color = Color.Black
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
                             text = danger.reason,
                             fontSize = 13.sp,
-                            color = Color.DarkGray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 14.dp)
                         )
                     }
@@ -117,7 +119,7 @@ fun ProductAnalysisSummary(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(text = "Сканировать другой продукт")
+                Text(text = stringResource(R.string.scan_another_product))
             }
         }
     }

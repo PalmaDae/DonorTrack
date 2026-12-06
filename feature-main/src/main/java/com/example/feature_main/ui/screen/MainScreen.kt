@@ -66,7 +66,7 @@ fun MainApp(
             is MainUiState.Error -> {
                 item {
                     Box(modifier = Modifier.fillParentMaxHeight(0.5f), contentAlignment = Alignment.Center) {
-                        Text(text = state.message, color = Color.Red, textAlign = TextAlign.Center)
+                        Text(text = state.message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -88,7 +88,7 @@ fun MainApp(
                         Text(
                             text = stringResource(com.example.feature_main.R.string.station_not_found),
                             modifier = Modifier.padding(16.dp),
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 } else {
@@ -108,13 +108,13 @@ fun MainScreenStationItem(station: DonorPointModel) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = station.title, style = MaterialTheme.typography.titleMedium, color = Color.Black, fontWeight = FontWeight.Bold)
+            Text(text = station.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = station.address, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            Text(text = station.address, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -128,7 +128,7 @@ fun MainScreenStationItem(station: DonorPointModel) {
                         "critical" -> Color(0xFFE53935) to Color.White
                         "need" -> Color(0xFFFB8C00) to Color.White
                         "good" -> Color(0xFF4CAF50) to Color.White
-                        else -> Color(0xFFE0E0E0) to Color.DarkGray
+                        else -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
                     }
 
                     Box(

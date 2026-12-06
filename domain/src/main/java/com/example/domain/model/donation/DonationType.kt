@@ -1,8 +1,8 @@
-    package com.example.domain.model.donation
+package com.example.domain.model.donation
 
-    enum class DonationType {
-        BLOOD,
-        PLASMA,
-        ERYTHROCYTE,
-        THROMBOCYTE
-    }
+enum class DonationType {
+    BLOOD,
+    PLASMA,
+    ERYTHROCYTE,
+    THROMBOCYTE
+}

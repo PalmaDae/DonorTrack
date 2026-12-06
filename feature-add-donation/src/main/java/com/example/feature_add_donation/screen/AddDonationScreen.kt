@@ -36,7 +36,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.feature_add_donation.R
 import com.example.feature_add_donation.viewmodel.AddDonationViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -86,7 +88,7 @@ fun AddDonationApp(
         if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.primary // Крутилка в цвет бренда
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -122,7 +124,7 @@ fun AddDonationContent(
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Выбрать дату")
+            Text(stringResource(R.string.choose_date))
         }
 
 
@@ -177,7 +179,7 @@ fun AddDonationContent(
             enabled = !isLoading && selectedDate != null,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Добавить донацию")
+            Text(stringResource(R.string.add_donation))
         }
     }
 

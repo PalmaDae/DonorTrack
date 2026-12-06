@@ -3,4 +3,8 @@
     <string name="scan_info">Для сканирования состава продуктов приложению необходим доступ к камере устройства.</string>
     <string name="camera_barcode">Наведите камеру на штрих-код продукта</string>
     <string name="try_again">Попробовать снова</string>
+    <string name="scan_another_product">Сканировать другой продукт</string>
+    <string name="product_is_clear">Продукт полностью чист. Никаких опасных жиров или химии перед сдачей крови не обнаружено!</string>
+    <string name="product_issues">Что напрягает в продукте:</string>
+    <string name="confirm_camera">Разрешить камеру</string>
 </resources>
