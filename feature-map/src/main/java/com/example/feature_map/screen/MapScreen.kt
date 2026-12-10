@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +38,6 @@ fun MapApp(
     viewModel: MapViewModel = mapViewModelWithDagger()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
 
 
@@ -87,15 +87,18 @@ fun MapApp(
 
 
             uiState.selectedStation?.let { station ->
-                StationBottomSheet(
-                    station = station,
-                    sheetState = sheetState,
-                    onDismissRequest = {
-                        scope.launch { sheetState.hide() }.invokeOnCompletion {
-                            viewModel.selectStation(null)
+                key(station.id) {
+                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                    StationBottomSheet(
+                        station = station,
+                        sheetState = sheetState,
+                        onDismissRequest = {
+                            scope.launch { sheetState.hide() }.invokeOnCompletion {
+                                viewModel.selectStation(null)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
     }

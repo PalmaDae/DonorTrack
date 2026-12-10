@@ -12,7 +12,7 @@ val localProperties = Properties().apply {
     }
 }
 
-val authBaseUrl = localProperties.getProperty("AUTH_BASE_URL") ?: "http://10.0.2.2:8080/api/v1/"
+val authBaseUrl = localProperties.getProperty("AUTH_BASE_URL") ?: "http://104.238.27.74:8080/api/v1/"
 val donorBaseUrl = localProperties.getProperty("DONOR_BASE_URL") ?: "https://api2.donorsearch.org/api/"
 
 fun String.asBuildConfigValue(): String = replace("\\", "\\\\").replace("\"", "\\\"")

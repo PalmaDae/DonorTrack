@@ -2,6 +2,7 @@ package com.example.data.remote.api
 
 import com.example.data.remote.model.ConfirmRegistrationRequest
 import com.example.data.remote.model.LoginRequest
+import com.example.data.remote.model.MessageResponse
 import com.example.data.remote.model.UserRegistrationRequest
 import com.example.data.remote.model.UserRegistrationResponse
 import retrofit2.Response
@@ -23,5 +24,5 @@ interface AuthAPI {
     @POST("auth/login")
     suspend fun login(
         @Body request: LoginRequest
-    ): Response<Unit>
+    ): Response<MessageResponse>
 }

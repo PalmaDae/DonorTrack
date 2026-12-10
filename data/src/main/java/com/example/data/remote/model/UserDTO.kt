@@ -26,3 +26,7 @@ data class ConfirmRegistrationRequest(
 )
 
 
+
+data class MessageResponse(
+    val message: String?
+)

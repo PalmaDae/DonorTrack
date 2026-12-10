@@ -8,6 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -32,6 +36,8 @@ fun YandexMapView(
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     val cachedPlacemarks = remember { mutableListOf<PlacemarkMapObject>() }
+    val renderedStations = remember { mutableStateOf<List<DonorPointModel>?>(null) }
+    val currentOnStationClick by rememberUpdatedState(onStationClick)
 
 
 
@@ -72,32 +78,32 @@ fun YandexMapView(
         val map = view.map
         map.isNightModeEnabled = isDarkTheme
 
-        cachedPlacemarks.clear()
-        map.mapObjects.clear()
+        if (renderedStations.value !== stations) {
+            renderedStations.value = stations
+            cachedPlacemarks.clear()
+            map.mapObjects.clear()
 
-        stations.forEach { station ->
-            val lat = station.lat
-            val lng = station.lng
+            stations.forEach { station ->
+                val lat = station.lat
+                val lng = station.lng
 
-            if (lat != null && lng != null) {
-                val point = Point(lat, lng)
-                val placemark = map.mapObjects.addPlacemark(point)
+                if (lat != null && lng != null) {
+                    val point = Point(lat, lng)
+                    val placemark = map.mapObjects.addPlacemark(point)
+                    val isCritical = station.bloodStatusMap.containsValue("critical")
+                    val markerIcon = if (isCritical) markerCritical else markerNormal
 
-                val isCritical = station.bloodStatusMap.containsValue("critical")
+                    if (markerIcon != null) {
+                        placemark.setIcon(markerIcon)
+                    }
 
+                    placemark.addTapListener { _, _ ->
+                        currentOnStationClick(station)
+                        true
+                    }
 
-                val markerIcon = if (isCritical) markerCritical else markerNormal
-
-                if (markerIcon != null) {
-                    placemark.setIcon(markerIcon)
+                    cachedPlacemarks.add(placemark)
                 }
-
-                placemark.addTapListener { _, _ ->
-                    onStationClick(station)
-                    true
-                }
-
-                cachedPlacemarks.add(placemark)
             }
         }
     }

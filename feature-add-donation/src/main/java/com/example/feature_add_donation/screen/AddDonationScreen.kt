@@ -21,6 +21,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +42,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.feature_add_donation.R
 import com.example.feature_add_donation.viewmodel.AddDonationViewModel
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 
@@ -142,7 +145,7 @@ fun AddDonationContent(
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Тип: ${selectedDonationType.name}")
+                Text("Тип: ${selectedDonationType.displayName}")
             }
 
             DonationTypePicker(
@@ -161,7 +164,7 @@ fun AddDonationContent(
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (selectedImageUri == null) "Загрузить справку (опционально)" else "Справка прикреплена")
+            Text(if (selectedImageUri == null) "Загрузить справку (необязательно)" else "Справка прикреплена")
         }
 
         selectedImageUri?.let {
@@ -196,7 +199,24 @@ fun DatePickerModal(
     onDateSelected: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val datePickerState = rememberDatePickerState()
+    val maxDateMillis = remember {
+        LocalDate.now()
+            .plusDays(1)
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli() - 1
+    }
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis <= maxDateMillis
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                return year <= LocalDate.now().year
+            }
+        }
+    )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -210,7 +230,7 @@ fun DatePickerModal(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Отмена")
             }
         }
     ) {
@@ -229,9 +249,9 @@ fun DonationTypePicker(
         onDismissRequest = onDismissRequest,
         offset = DpOffset(x = 0.dp, y = 0.dp)
     ) {
-        DonationType.values().forEach { type ->
+        DonationType.entries.forEach { type ->
             DropdownMenuItem(
-                text = { Text(type.name) },
+                text = { Text(type.displayName) },
                 onClick = {
                     onDonationChange(type)
                     onDismissRequest()

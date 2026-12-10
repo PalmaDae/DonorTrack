@@ -3,6 +3,7 @@ package com.example.data.mapper
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.example.data.BuildConfig
 import com.example.data.remote.model.NetworkDonationEntity
 import com.example.data.remote.model.ProfileDTO
 import com.example.domain.model.BloodType
@@ -13,6 +14,8 @@ import com.example.domain.model.donation.DonationStatus
 import java.time.LocalDate
 
 class UserModelMapper {
+
+    private val serverRoot = BuildConfig.AUTH_BASE_URL.substringBefore("/api/").trimEnd('/')
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun map(dto: ProfileDTO): UserModel {
@@ -42,7 +45,14 @@ class UserModelMapper {
             } catch (e: Exception) {
                 DonationStatus.CONFIRMED
             },
-            certificateUri = entity.certificate?.let { Uri.parse(it) }
+            certificateUri = entity.certificate?.let { path ->
+                val url = if (path.startsWith("http://") || path.startsWith("https://")) {
+                    path
+                } else {
+                    serverRoot + path
+                }
+                Uri.parse(url)
+            }
         )
     }
 }

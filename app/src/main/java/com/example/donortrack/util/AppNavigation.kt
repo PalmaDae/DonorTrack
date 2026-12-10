@@ -62,8 +62,11 @@ fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifie
                 onNavigateToLogin = {
                     navController.navigate(Routes.Login.route)
                 },
-                onNavigateToConfirm = { email, login ->
-                    navController.navigate(Routes.Confirm.createRoute(email, login))
+                onRegistrationSuccess = {
+                    sessionManager.setAuthorized(true)
+                    navController.navigate(Routes.Main.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 }
             )
         }
@@ -102,7 +105,12 @@ fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifie
         }
 
         composable(Routes.Main.route) {
-            MainApp(modifier = modifier)
+            MainApp(
+                modifier = modifier,
+                onAddDonation = {
+                    navController.navigate(Routes.AddDonation.route)
+                }
+            )
         }
 
         composable(Routes.Profile.route) {

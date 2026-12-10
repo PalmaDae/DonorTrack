@@ -10,8 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
-import java.io.FileOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -35,6 +33,14 @@ class AddDonationViewModel(
                 val localDate = Instant.ofEpochMilli(dateMillis)
                     .atZone(ZoneId.systemDefault())
                     .toLocalDate()
+
+                if (localDate.isAfter(java.time.LocalDate.now())) {
+                    _uiState.update {
+                        it.copy(isLoading = false, error = "Дата донации не может быть в будущем")
+                    }
+                    return@launch
+                }
+
                 val dateStr = localDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
 
                 val certificateBytes = imageUri?.let { uri ->

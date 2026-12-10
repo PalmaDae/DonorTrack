@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.remote.model.DonorPointModel
 import com.example.feature_common.R
+import com.example.feature_common.ui.components.BloodStatusInfoDialog
 import com.example.feature_main.di.DaggerMainComponent
 import com.example.feature_main.di.MainFeatureDependenciesProvider
 import com.example.feature_main.viewmodel.MainUiState
@@ -31,11 +35,11 @@ import com.example.feature_main.viewmodel.MainViewModel
 @Composable
 fun MainApp(
     modifier: Modifier = Modifier,
-    viewModel: MainViewModel = mainViewModelWithDagger()
+    viewModel: MainViewModel = mainViewModelWithDagger(),
+    onAddDonation: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-
+    var showStatusInfo by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.loadStations()
@@ -44,60 +48,86 @@ fun MainApp(
     val facts = stringArrayResource(id = R.array.facts_quotes)
     val randomItem = remember { facts.random() }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        contentPadding = PaddingValues(bottom = 24.dp)
-    ) {
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-            FactCard(fact = randomItem)
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        when (val state = uiState) {
-            is MainUiState.Loading -> {
-                item {
-                    Box(modifier = Modifier.fillParentMaxHeight(0.5f), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                    }
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = PaddingValues(bottom = 96.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                FactCard(fact = randomItem)
+                Spacer(modifier = Modifier.height(24.dp))
             }
-            is MainUiState.Error -> {
-                item {
-                    Box(modifier = Modifier.fillParentMaxHeight(0.5f), contentAlignment = Alignment.Center) {
-                        Text(text = state.message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-            is MainUiState.Success -> {
-                item {
-                    Text(
-                        text = stringResource(com.example.feature_main.R.string.blood_stations),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        textAlign = TextAlign.Start
-                    )
-                }
 
-                if (state.stations.isEmpty()) {
+            when (val state = uiState) {
+                is MainUiState.Loading -> {
                     item {
-                        Text(
-                            text = stringResource(com.example.feature_main.R.string.station_not_found),
-                            modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Box(modifier = Modifier.fillParentMaxHeight(0.5f), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        }
                     }
-                } else {
-                    items(state.stations, key = { it.id }) { station ->
-                        MainScreenStationItem(station = station)
+                }
+                is MainUiState.Error -> {
+                    item {
+                        Box(modifier = Modifier.fillParentMaxHeight(0.5f), contentAlignment = Alignment.Center) {
+                            Text(text = state.message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                is MainUiState.Success -> {
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(com.example.feature_main.R.string.blood_stations),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { showStatusInfo = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = "Как читать светофор",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    if (state.stations.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(com.example.feature_main.R.string.station_not_found),
+                                modifier = Modifier.padding(16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        items(state.stations, key = { it.id }) { station ->
+                            MainScreenStationItem(station = station)
+                        }
                     }
                 }
             }
         }
+
+        ExtendedFloatingActionButton(
+            onClick = onAddDonation,
+            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+            text = { Text("Добавить донацию") },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        )
+    }
+
+    if (showStatusInfo) {
+        BloodStatusInfoDialog(onDismiss = { showStatusInfo = false })
     }
 }
 

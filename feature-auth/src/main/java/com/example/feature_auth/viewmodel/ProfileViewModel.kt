@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.ServiceLocator
 import com.example.data.repository.UserRepository
+import com.example.data.repository.DonationRepository
+import com.example.domain.model.donation.DonationType
+import java.time.LocalDate
 import com.example.feature_auth.state.ProfileUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
-    private val userRepository: UserRepository = ServiceLocator.getUserRepository()
+    private val userRepository: UserRepository = ServiceLocator.getUserRepository(),
+    private val donationRepository: DonationRepository = DonationRepository()
 ) : ViewModel() {
 
     private val _profileUiState = MutableStateFlow(ProfileUiState())
@@ -77,4 +81,18 @@ class ProfileViewModel(
     fun updateCity(newCity: String) = performUpdate { userRepository.changeCity(newCity) }
 
     fun updateBloodType(newBlood: String) = performUpdate { userRepository.changeBloodType(newBlood) }
+
+    fun updateDonation(id: String, date: LocalDate, type: DonationType) {
+        performUpdate {
+            donationRepository.updateDonation(
+                id = id,
+                date = date.toString(),
+                type = type.name
+            )
+        }
+    }
+
+    fun deleteDonation(id: String) {
+        performUpdate { donationRepository.deleteDonation(id) }
+    }
 }

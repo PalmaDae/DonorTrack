@@ -17,20 +17,32 @@ class RegistrationViewModel : ViewModel() {
     fun registerUser(username: String, password: String, passCorrect: String, email: String) {
         viewModelScope.launch {
             _uiState.value = RegistrationUiState(isLoading = true)
+            val repository = ServiceLocator.getUserRepository()
             val request = UserRegistrationRequest(username, password, passCorrect, email)
-            val result = ServiceLocator.getUserRepository().registerUser(request)
-            result.onSuccess { message ->
-                _uiState.value = RegistrationUiState(
-                    isLoading = false,
-                    isCodeSent = true,
-                    successMessage = message
-                )
-            }.onFailure { error ->
-                _uiState.value = RegistrationUiState(
-                    isLoading = false,
-                    error = error.message
-                )
-            }
+
+            repository.registerUser(request)
+                .onSuccess {
+                    repository.loginUser(username, password)
+                        .onSuccess {
+                            _uiState.value = RegistrationUiState(
+                                isLoading = false,
+                                isSuccess = true,
+                                successMessage = "Регистрация завершена"
+                            )
+                        }
+                        .onFailure { error ->
+                            _uiState.value = RegistrationUiState(
+                                isLoading = false,
+                                error = error.message ?: "Не удалось выполнить вход"
+                            )
+                        }
+                }
+                .onFailure { error ->
+                    _uiState.value = RegistrationUiState(
+                        isLoading = false,
+                        error = error.message
+                    )
+                }
         }
     }
 

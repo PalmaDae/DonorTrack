@@ -39,8 +39,8 @@ import com.example.feature_auth.viewmodel.RegistrationViewModel
 fun RegisterApp(
     modifier: Modifier = Modifier,
     viewModel: RegistrationViewModel = viewModel(),
-    onNavigateToConfirm: (email: String, login: String) -> Unit = { _, _ -> },
-    onNavigateToLogin: () -> Unit = {}
+    onNavigateToLogin: () -> Unit = {},
+    onRegistrationSuccess: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -50,9 +50,9 @@ fun RegisterApp(
     var passwordCorrect by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(uiState.isCodeSent) {
-        if (uiState.isCodeSent) {
-            onNavigateToConfirm(email, login)
+    LaunchedEffect(uiState.isSuccess) {
+        if (uiState.isSuccess) {
+            onRegistrationSuccess()
             viewModel.resetState()
         }
     }
